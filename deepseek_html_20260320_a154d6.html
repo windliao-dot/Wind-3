@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>母婴玩具·VMI机会商品选品台 | 多级类目筛选</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: text; /* 保留复制ID功能，仅禁用右键菜单由js处理 */
+        }
+        body {
+            font-family: 'PingFang SC', 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+            background: #f4f4f7;
+            color: #1e1e2f;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        header {
+            background: linear-gradient(135deg, #ee4d2d, #d43c1a);
+            color: white;
+            padding: 20px 24px;
+            border-radius: 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 20px rgba(238,77,45,0.2);
+        }
+        .desc-box {
+            background: rgba(255,255,255,0.18);
+            backdrop-filter: blur(2px);
+            padding: 12px 16px;
+            margin-top: 12px;
+            border-radius: 20px;
+            font-size: 13.5px;
+            line-height: 1.55;
+            border-left: 4px solid #ffdd99;
+        }
+        .filter-section {
+            background: white;
+            padding: 18px 20px;
+            border-radius: 24px;
+            margin-bottom: 28px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            border: 1px solid #eeeef0;
+        }
+        input, select {
+            padding: 8px 14px;
+            border: 1px solid #dddce0;
+            border-radius: 40px;
+            font-size: 13px;
+            background: #fff;
+            transition: 0.2s;
+            outline: none;
+        }
+        input:focus, select:focus {
+            border-color: #ee4d2d;
+            box-shadow: 0 0 0 2px rgba(238,77,45,0.2);
+        }
+        .reset-btn {
+            padding: 8px 20px;
+            background: #fff;
+            border: 1.5px solid #ee4d2d;
+            color: #ee4d2d;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .reset-btn:hover {
+            background: #ee4d2d;
+            color: white;
+            border-color: #ee4d2d;
+            transform: scale(0.97);
+        }
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 24px;
+        }
+        .card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid #eaeef2;
+            transition: 0.25s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.02);
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 28px -12px rgba(0,0,0,0.15);
+            border-color: #ffcdc1;
+        }
+        .judge-tag {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            z-index: 12;
+            backdrop-filter: blur(2px);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            letter-spacing: 0.5px;
+        }
+        .bg-p0 { background: #d9f0e1; color: #126e3b; border-left: 3px solid #2e7d32; }
+        .bg-p1 { background: #e0f2fe; color: #065a82; border-left: 3px solid #0284c7; }
+        .special-tag {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: linear-gradient(105deg, #ff7a18, #e52e71);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 40px;
+            font-size: 11px;
+            font-weight: bold;
+            z-index: 12;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .img-container {
+            width: 100%;
+            height: 210px;
+            background: #fafafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: zoom-in;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .img-container img {
+            max-width: 92%;
+            max-height: 92%;
+            object-fit: contain;
+            transition: 0.1s;
+        }
+        .info {
+            padding: 16px 14px 14px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .title {
+            font-weight: 700;
+            font-size: 14px;
+            line-height: 1.4;
+            margin-bottom: 10px;
+            min-height: 42px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            color: #1f2937;
+        }
+        .price-variant-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .price {
+            color: #ee4d2d;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .variant {
+            font-size: 12px;
+            color: #6c6e7c;
+            background: #f3f4f6;
+            padding: 3px 8px;
+            border-radius: 20px;
+            max-width: 150px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .invite-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 10px 0 8px;
+        }
+        .model-count-tag {
+            background: #fff0e8;
+            border: 1px solid #ffd9cc;
+            color: #c2410c;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+        .invite-id-box {
+            flex: 1;
+            background: #fff6f2;
+            border: 1.5px dashed #ee4d2d;
+            padding: 5px 6px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 800;
+            color: #ee4d2d;
+            border-radius: 28px;
+            cursor: pointer;
+            transition: 0.1s;
+            letter-spacing: 0.3px;
+        }
+        .invite-id-box:active {
+            background: #ee4d2d20;
+            transform: scale(0.97);
+        }
+        /* 新增同款item区域 */
+        .item-id-row {
+            background: #f8f9fc;
+            margin-top: 8px;
+            padding: 8px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #eef2f6;
+        }
+        .item-id-label {
+            font-weight: 600;
+            color: #2c3e66;
+            background: #e9edf2;
+            padding: 2px 10px;
+            border-radius: 30px;
+            font-size: 11px;
+        }
+        .item-id-value {
+            font-family: 'SF Mono', monospace;
+            font-weight: 600;
+            color: #0b2b4f;
+            background: white;
+            padding: 2px 8px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 11px;
+            letter-spacing: 0.3px;
+            max-width: 130px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .footer-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 10px;
+            color: #9aa1af;
+            border-top: 1px solid #edf0f4;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+        .btn-link {
+            color: #e05a2a;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 11px;
+        }
+        #imageModal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.88);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            cursor: zoom-out;
+        }
+        #modalImg {
+            max-width: 90vw;
+            max-height: 90vh;
+            object-fit: contain;
+            border-radius: 20px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.5);
+        }
+        #countDisplay {
+            font-weight: 700;
+            background: #fff0e6;
+            padding: 5px 14px;
+            border-radius: 40px;
+            font-size: 13px;
+        }
+        #pagination {
+            margin: 30px 0 20px;
+            text-align: center;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            align-items: baseline;
+            flex-wrap: wrap;
+        }
+        button:not(.reset-btn) {
+            background: #f1f3f7;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        footer {
+            text-align: center;
+            font-size: 11px;
+            margin-top: 60px;
+            padding: 20px;
+            color: #868ba1;
+            border-top: 1px solid #e2e6ec;
+        }
+        @media (max-width: 700px) {
+            .filter-section { flex-direction: column; align-items: stretch; }
+            .invite-id-box { font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>🧸 母婴&玩具类目 · VMI机会商品</h1>
+        <div class="desc-box">
+            🔥 <strong>选品提报三步走</strong> ：单击红色邀请ID复制 → 前往SCS卖家后台【商品管理】→【机会商品】粘贴ID报名。<br>
+            💡 单击红框ID一键复制，报满所有型号流量翻倍！<br>
+            📊 价格争议？点击左上角“1688三档价”标签跳转核价链接，联系买手申诉。
+        </div>
+    </header>
+    
+    <div class="filter-section">
+        <input type="text" id="searchInput" placeholder="🔍 搜标题 / 邀请ID" oninput="debouncedFilter()">
+        <select id="l1Filter" onchange="updateL2(); updateL3(); applyFilters()"><option value="">二级类目(全部)</option></select>
+        <select id="l2Filter" onchange="updateL3(); applyFilters()"><option value="">三级类目(全部)</option></select>
+        <select id="l3Filter" onchange="applyFilters()"><option value="">四级类目(全部)</option></select>
+        <select id="pFilter" onchange="applyFilters()"><option value="">参考价依据(全部)</option><option value="1688三档价">1688三档价</option><option value="爆品竞价">爆品竞价</option></select>
+        <select id="dateFilter" onchange="applyFilters()"><option value="">更新时间(全部)</option></select>
+        <select id="tagFilter" onchange="applyFilters()"><option value="">价格档位(全部)</option></select>
+        <select id="priceRangeFilter" onchange="applyFilters()">
+            <option value="">目标价格段(全部)</option>
+            <option value="0-5">0-5元</option><option value="5-10">5-10元</option><option value="10-20">10-20元</option>
+            <option value="20-50">20-50元</option><option value="50+">50元+</option>
+        </select>
+        <!-- 新增加: 同款item筛选器 (基于itemId) -->
+        <select id="itemIdFilter" onchange="applyFilters()"><option value="">同款item (全部)</option></select>
+        <input type="number" id="minPrice" placeholder="最低价¥" oninput="debouncedFilter()">
+        <input type="number" id="maxPrice" placeholder="最高价¥" oninput="debouncedFilter()">
+        <select id="sortOrder" onchange="applyFilters()">
+            <option value="">默认排序</option><option value="priceAsc">价格升序</option><option value="priceDesc">价格降序</option>
+        </select>
+        <button class="reset-btn" onclick="resetFilters()">🔄 重置筛选</button>
+        <span id="countDisplay"></span>
+    </div>
+    
+    <div class="product-grid" id="productGrid"></div>
+    <div id="pagination"></div>
+</div>
+<div id="imageModal" onclick="this.style.display='none'"><img id="modalImg" src=""></div>
+
+<script>
+    // 禁用右键/控制台保护（不影响复制）
+    document.oncontextmenu = () => false;
+    document.onkeydown = (e) => {
+        if (e.keyCode === 123 || (e.ctrlKey && e.shiftKey && e.keyCode === 73) || (e.ctrlKey && e.keyCode === 85)) {
+            return false;
+        }
+    };
+
+    let products = [];          // 原始数据 (二维数组)
+    let filteredData = [];      // 筛选后数据
+    let currentPage = 1;
+    const pageSize = 40;
+    
+    // 清洗邀请ID
+    const cleanId = (str) => {
+        if (!str) return "";
+        return str.toString().replace(/^['+]+/, '').replace(/["=\t]/g, '').trim();
+    };
+
+    // 加载CSV数据 (假设data.csv结构: 标题,规格,价格,图片,链接,二级,三级,邀请ID,modelId,1688链接,judge,日期,预留,预留,specialTag,modelCount,四级类目)
+    async function loadData() {
+        try {
+            const res = await fetch('data.csv');
+            const text = await res.text();
+            const rows = text.split(/\r?\n/).slice(1);
+            products = rows.map((line, idx) => {
+                let r = [], cur = '', quoted = false;
+                for (let ch of line) {
+                    if (ch === '"') quoted = !quoted;
+                    else if (ch === ',' && !quoted) { r.push(cur.trim()); cur = ''; }
+                    else cur += ch;
+                }
+                r.push(cur.trim());
+                // 补齐长度至少17 (保证四级类目在索引16)
+                while (r.length < 17) r.push('');
+                return r;
+            }).filter(row => row.length >= 13 && row[0] && row[0].trim() !== "");
+            
+            // 初始化所有下拉框
+            initFilters();
+            initL2Filter();   // 三级类目池(全局)
+            initL3Filter();   // 四级类目池(全局)
+            initItemIdFilter(); // 同款item筛选器池子 (基于arr[17]? 我们需要扩展: 假设csv里第18列(索引17)为itemId, 若无则用modelId+inviteId组合构建唯一标识)
+            applyFilters();
+        } catch(e) { 
+            console.error("数据加载失败，请确保data.csv存在", e);
+            document.getElementById('productGrid').innerHTML = '<div style="text-align:center;padding:60px;">⚠️ 加载失败，请检查data.csv文件是否存在。</div>';
+        }
+    }
+
+    // 映射商品对象 (包含itemId字段)
+    function mapToItem(arr) {
+        // arr索引约定: 0标题,1规格,2价格,3图片,4链接,5二级,6三级,7邀请ID,8modelId,9核价链接,10judge,11日期,12预留,13预留,14specialTag,15modelCount,16四级类目
+        // 新增同款item ID：按照需求，从csv的第18列(索引17)获取itemId；若没有则利用modelId+邀请ID生成唯一码作为同类标识，但为了展示“item id”，若csv无则显示“--”
+        let itemIdRaw = (arr[17] && arr[17].trim()) ? arr[17].trim() : '';
+        if (!itemIdRaw && arr[8]) itemIdRaw = `MODEL_${arr[8]}`;
+        if (!itemIdRaw && arr[7]) itemIdRaw = `INV_${arr[7]}`;
+        if (!itemIdRaw) itemIdRaw = `UNKNOWN_${arr[2]}_${arr[0].slice(0,10)}`;
+        
+        return {
+            title: arr[0] || '',
+            variant: arr[1] || '',
+            price: parseFloat(arr[2]) || 0,
+            imgUrl: arr[3] || '',
+            link: arr[4] || '',
+            l1: arr[5] || '',
+            l2: arr[6] || '',
+            l3: arr[16] || '',
+            inviteId: cleanId(arr[7]),
+            modelId: cleanId(arr[8]),
+            link1688: arr[9] || '',
+            judge: arr[10] || '',
+            date: arr[11] || '',
+            specialTag: arr[14] || '',
+            modelCount: arr[15] || '',
+            itemId: itemIdRaw      // 同款item ID 字段 (用于筛选 + 展示)
+        };
+    }
+
+    // 初始化各个筛选器值
+    function initFilters() {
+        // 二级类目
+        const l1Set = [...new Set(products.map(p => p[5]).filter(v => v))];
+        const l1Select = document.getElementById('l1Filter');
+        l1Select.innerHTML = '<option value="">二级类目(全部)</option>';
+        l1Set.forEach(v => { l1Select.innerHTML += `<option value="${v.replace(/"/g, '&quot;')}">${v}</option>`; });
+        
+        // 更新时间 (arr[11])
+        const dateSet = [...new Set(products.map(p => p[11]?.trim()).filter(v => v))];
+        const dateFilter = document.getElementById('dateFilter');
+        dateFilter.innerHTML = '<option value="">更新时间(全部)</option>';
+        dateSet.forEach(v => { dateFilter.innerHTML += `<option value="${v}">${v}</option>`; });
+        
+        // 价格档位 (specialTag)
+        const tagSet = [...new Set(products.map(p => p[14]?.trim()).filter(v => v))];
+        const tagFilter = document.getElementById('tagFilter');
+        tagFilter.innerHTML = '<option value="">价格档位(全部)</option>';
+        tagSet.forEach(v => { tagFilter.innerHTML += `<option value="${v}">${v}</option>`; });
+        
+        // 待定筛选框 modelCount 保留原逻辑（无影响）
+        const modelSet = [...new Set(products.map(p => p[15]?.trim()).filter(v => v))];
+        const modelFilter = document.getElementById('modelCountFilter');
+        if(modelFilter) modelFilter.innerHTML = '<option value="">待定筛选框</option>';
+        // 未实际使用但保留不影响
+    }
+    
+    // 三级类目全量初始化
+    function initL2Filter() {
+        const s = document.getElementById('l2Filter');
+        s.innerHTML = '<option value="">三级类目(全部)</option>';
+        const allL2 = [...new Set(products.map(p => p[6]).filter(v => v))];
+        allL2.forEach(v => { s.innerHTML += `<option value="${v.replace(/"/g, '&quot;')}">${v}</option>`; });
+    }
+    
+    // 四级类目全量初始化
+    function initL3Filter() {
+        const s = document.getElementById('l3Filter');
+        s.innerHTML = '<option value="">四级类目(全部)</option>';
+        const allL3 = [...new Set(products.map(p => p[16]).filter(v => v))];
+        allL3.forEach(v => { s.innerHTML += `<option value="${v.replace(/"/g, '&quot;')}">${v}</option>`; });
+    }
+    
+    // 新增加：同款item筛选器初始化 (基于itemId)
+    function initItemIdFilter() {
+        const itemIdSet = new Set();
+        products.forEach(arr => {
+            const item = mapToItem(arr);
+            if(item.itemId) itemIdSet.add(item.itemId);
+        });
+        const select = document.getElementById('itemIdFilter');
+        select.innerHTML = '<option value="">同款item (全部)</option>';
+        Array.from(itemIdSet).sort().forEach(id => {
+            select.innerHTML += `<option value="${id.replace(/"/g, '&quot;')}">${id.length > 28 ? id.slice(0,25)+'…' : id}</option>`;
+        });
+    }
+    
+    // 联动三级 (二级类目改变时)
+    function updateL2() {
+        const l1Val = document.getElementById('l1Filter').value;
+        const l2Select = document.getElementById('l2Filter');
+        l2Select.innerHTML = '<option value="">三级类目(全部)</option>';
+        const filtered = l1Val ? products.filter(p => p[5] === l1Val) : products;
+        const l2Set = [...new Set(filtered.map(p => p[6]).filter(v => v))];
+        l2Set.forEach(v => { l2Select.innerHTML += `<option value="${v.replace(/"/g, '&quot;')}">${v}</option>`; });
+        updateL3(); // 联动四级
+    }
+    
+    // 联动四级 (二级/三级联动)
+    function updateL3() {
+        const l1Val = document.getElementById('l1Filter').value;
+        const l2Val = document.getElementById('l2Filter').value;
+        const l3Select = document.getElementById('l3Filter');
+        l3Select.innerHTML = '<option value="">四级类目(全部)</option>';
+        let list = products;
+        if(l1Val) list = list.filter(p => p[5] === l1Val);
+        if(l2Val) list = list.filter(p => p[6] === l2Val);
+        const l3Set = [...new Set(list.map(p => p[16]).filter(v => v))];
+        l3Set.forEach(v => { l3Select.innerHTML += `<option value="${v.replace(/"/g, '&quot;')}">${v}</option>`; });
+    }
+    
+    // 全局筛选核心逻辑 (包含同款item筛选)
+    function applyFilters() {
+        const search = document.getElementById('searchInput').value.toLowerCase().trim();
+        const l1 = document.getElementById('l1Filter').value;
+        const l2 = document.getElementById('l2Filter').value;
+        const l3 = document.getElementById('l3Filter').value;
+        const pJudge = document.getElementById('pFilter').value;
+        const dateVal = document.getElementById('dateFilter').value;
+        const tagVal = document.getElementById('tagFilter').value;
+        const minPrice = parseFloat(document.getElementById('minPrice').value) || 0;
+        const maxPrice = parseFloat(document.getElementById('maxPrice').value) || Infinity;
+        const priceRange = document.getElementById('priceRangeFilter').value;
+        const selectedItemId = document.getElementById('itemIdFilter').value;   // 同款item筛选
+        
+        let minRange = 0, maxRange = Infinity;
+        if (priceRange) {
+            if (priceRange === '50+') { minRange = 50; maxRange = Infinity; }
+            else { const [s,e] = priceRange.split('-'); minRange = parseFloat(s)||0; maxRange = parseFloat(e)||Infinity; }
+        }
+        
+        filteredData = products.filter(arr => {
+            const item = mapToItem(arr);
+            const inPriceRange = item.price >= minRange && item.price <= maxRange;
+            const matchSearch = (item.title.toLowerCase().includes(search) || item.inviteId.toLowerCase().includes(search));
+            const matchL1 = !l1 || item.l1 === l1;
+            const matchL2 = !l2 || item.l2 === l2;
+            const matchL3 = !l3 || item.l3 === l3;
+            const matchJudge = !pJudge || item.judge === pJudge;
+            const matchDate = !dateVal || item.date === dateVal;
+            const matchTag = !tagVal || item.specialTag === tagVal;
+            const matchPriceManual = (item.price >= minPrice && item.price <= maxPrice);
+            const matchItemId = !selectedItemId || item.itemId === selectedItemId;  // 同款筛选核心
+            
+            return matchSearch && matchL1 && matchL2 && matchL3 && matchJudge && matchDate && matchTag && matchPriceManual && inPriceRange && matchItemId;
+        });
+        
+        // 排序
+        const sort = document.getElementById('sortOrder').value;
+        if (sort === 'priceAsc') filteredData.sort((a,b) => (parseFloat(a[2])||0) - (parseFloat(b[2])||0));
+        else if (sort === 'priceDesc') filteredData.sort((a,b) => (parseFloat(b[2])||0) - (parseFloat(a[2])||0));
+        
+        document.getElementById('countDisplay').innerText = `✨ 筛选出 ${filteredData.length} 款商品`;
+        render(filteredData, 1);
+    }
+    
+    // 渲染卡片 (展示新增的itemId)
+    function render(dataList, page = 1) {
+        currentPage = page;
+        const grid = document.getElementById('productGrid');
+        grid.innerHTML = '';
+        const start = (page - 1) * pageSize;
+        const end = start + pageSize;
+        const pageItems = dataList.slice(start, end);
+        
+        pageItems.forEach(arr => {
+            const item = mapToItem(arr);
+            const card = document.createElement('div');
+            card.className = 'card';
+            // 安全转义
+            const safeTitle = (item.title || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const safeVariant = (item.variant || '').replace(/</g, '&lt;');
+            const safeInvite = item.inviteId;
+            const safeModelId = item.modelId;
+            const safeItemId = item.itemId;
+            
+            card.innerHTML = `
+                <div class="judge-tag ${item.judge === 'p0' ? 'bg-p0' : 'bg-p1'}" onclick="checkLink('${item.link1688.replace(/'/g, "\\'")}')">${item.judge}</div>
+                ${item.specialTag ? `<div class="special-tag">${item.specialTag}</div>` : ''}
+                <div class="img-container" ondblclick="document.getElementById('modalImg').src='${item.imgUrl.replace(/'/g, "\\'")}'; document.getElementById('imageModal').style.display='flex';">
+                    <img src="${item.imgUrl}" loading="lazy" onerror="this.src='https://via.placeholder.com/200x200?text=无图'">
+                </div>
+                <div class="info">
+                    <div class="title" title="${safeTitle}">${safeTitle}</div>
+                    <div class="price-variant-row">
+                        <span class="price">¥${item.price.toFixed(2)}</span>
+                        <span class="variant" title="${safeVariant}">${safeVariant.length>30?safeVariant.slice(0,28)+'…':safeVariant}</span>
+                    </div>
+                    <div class="invite-row">
+                        <div class="model-count-tag">${item.l2 || '其他'}</div>
+                        <div class="invite-id-box" onclick="navigator.clipboard.writeText('${safeInvite}'); alert('✅ 已复制邀请ID: ${safeInvite}')">${safeInvite}</div>
+                    </div>
+                    <!-- 新增: 同款item展示区域 并支持点击复制itemId -->
+                    <div class="item-id-row">
+                        <span class="item-id-label">📦 同款item</span>
+                        <span class="item-id-value" onclick="navigator.clipboard.writeText('${safeItemId.replace(/'/g, "\\'")}'); alert('已复制Item ID: ${safeItemId}')" title="点击复制Item ID">${safeItemId.length > 24 ? safeItemId.slice(0,22)+'..' : safeItemId}</span>
+                    </div>
+                    <div class="footer-row">
+                        <span>📅 ${item.date}</span>
+                        <span style="font-weight:500;">📌 ${safeModelId.length>12?safeModelId.slice(0,10)+'…':safeModelId}</span>
+                        <a href="${item.link}" target="_blank" class="btn-link" rel="noopener">Shopee链接 ➔</a>
+                    </div>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+        renderPagination(dataList.length);
+    }
+    
+    function renderPagination(total) {
+        const totalPages = Math.ceil(total / pageSize) || 1;
+        const pDiv = document.getElementById('pagination');
+        pDiv.innerHTML = `
+            <button onclick="changePage(-1)" ${currentPage===1?'disabled':''}>◀ 上一页</button>
+            <span style="margin:0 12px; font-weight:500;">第 ${currentPage} / ${totalPages} 页</span>
+            <button onclick="changePage(1)" ${currentPage>=totalPages?'disabled':''}>下一页 ▶</button>
+            <input type="number" id="jumpPageNum" style="width:65px; padding:5px 8px;" placeholder="页码">
+            <button onclick="jumpToPage()">跳转</button>
+        `;
+    }
+    
+    function changePage(delta) {
+        const newPage = currentPage + delta;
+        if(newPage >=1 && newPage <= Math.ceil(filteredData.length/pageSize)) render(filteredData, newPage);
+    }
+    function jumpToPage() {
+        let p = parseInt(document.getElementById('jumpPageNum').value);
+        if(isNaN(p)) return;
+        const maxPage = Math.ceil(filteredData.length/pageSize);
+        if(p<1) p=1;
+        if(p>maxPage) p=maxPage;
+        render(filteredData, p);
+    }
+    
+    function resetFilters() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('l1Filter').value = '';
+        document.getElementById('l2Filter').value = '';
+        document.getElementById('l3Filter').value = '';
+        document.getElementById('pFilter').value = '';
+        document.getElementById('dateFilter').value = '';
+        document.getElementById('tagFilter').value = '';
+        document.getElementById('priceRangeFilter').value = '';
+        document.getElementById('minPrice').value = '';
+        document.getElementById('maxPrice').value = '';
+        document.getElementById('sortOrder').value = '';
+        document.getElementById('itemIdFilter').value = '';
+        // 重置联动下拉框为全量
+        initL2Filter();
+        initL3Filter();
+        applyFilters();
+    }
+    
+    function checkLink(rawUrl) {
+        if(!rawUrl) { alert('❌ 无核价链接'); return; }
+        const match = rawUrl.match(/https?:\/\/[^\s]+/);
+        if(match) window.open(match[0], '_blank');
+        else alert('链接格式无法识别');
+    }
+    
+    let timer;
+    const debouncedFilter = () => { clearTimeout(timer); timer = setTimeout(applyFilters, 280); };
+    
+    window.onload = loadData;
+    window.changePage = changePage;
+    window.jumpToPage = jumpToPage;
+    window.resetFilters = resetFilters;
+    window.applyFilters = applyFilters;
+    window.checkLink = checkLink;
+    window.updateL2 = updateL2;
+    window.updateL3 = updateL3;
+    window.debouncedFilter = debouncedFilter;
+</script>
+<footer>
+    <div>Designed by Ethan Cai | 高效选品·同款聚合</div>
+    <div>ethan.cai02@shopee.com</div>
+</footer>
+</body>
+</html>
